@@ -31,6 +31,28 @@ Add the hook to `~/.claude/settings.json`:
 
 The hook reads and answers through [polyhook](https://github.com/polyhook/polyhook). It matches only the two tool names above.
 
+## Use as a library
+
+```toml
+[dependencies]
+polyhook = "0.2.1"
+rein-first = { git = "https://github.com/tupe12334/rein-first", tag = "v0.2.0" }
+```
+
+```rust
+fn main() -> Result<(), String> {
+    let event = polyhook::read()?;
+    if let Some(block) = rein_first::check(&event)? {
+        polyhook::respond(&block)?;
+    }
+    Ok(())
+}
+```
+
+`check` returns `None` when it has nothing to say. Print nothing then, so that the agent's own permission flow stays. If `check` returns an error, let the call pass.
+
+For an example that uses the library, see [tupe-hooks](https://github.com/tupe12334/tupe-hooks).
+
 ## License
 
 MIT or Apache-2.0, at your option.
