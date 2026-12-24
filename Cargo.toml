@@ -1,0 +1,23 @@
+[package]
+name = "rein-first"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+authors = ["Ofek Gabay"]
+description = "Agent hook that asks once: do you really need the user, or can a rein program do it?"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tupe12334/rein-first"
+readme = "README.md"
+keywords = ["claude-code", "ai-agent", "hook", "rein", "polyhook"]
+categories = ["development-tools", "command-line-utilities"]
+
+[dependencies]
+polyhook = "0.2.1"
+
+[dev-dependencies]
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+tempfile = "3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
