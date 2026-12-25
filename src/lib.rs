@@ -13,22 +13,37 @@ use polyhook::types::{HookEvent, HookEventEvent, HookResponse};
 /// Tools that hand the work back to the user.
 const USER_TOOLS: [&str; 2] = ["WrapUp", "AskUserQuestion"];
 
-const MESSAGE: &str = "\
+/// The step that both messages share.
+macro_rules! gap_step {
+    () => {
+        "If no program fits, or a program has a gap, use a program to fix the gap, such as `gap-handler`."
+    };
+}
+
+const MESSAGE: &str = concat!(
+    "\
 Do you really need the user, or can you manage with our rein programs?
 Work with rein as much as possible:
 1. Run `rein list` and use the program that fits.
-2. If no program fits, or a program has a gap, use a program to fix the gap, such as `gap-handler`.
-3. Only if you cannot fix the gap, let the user know: call this tool again and it will pass.";
+2. ",
+    gap_step!(),
+    "
+3. Only if you cannot fix the gap, let the user know: call this tool again and it will pass."
+);
 
 /// A plain text question cannot "call the tool again", and the next steps of
 /// the agent must not read as an approval.
-const STOP_MESSAGE: &str = "\
+const STOP_MESSAGE: &str = concat!(
+    "\
 You are about to end the turn with a question for the user. This block approves nothing.
 1. Run `rein list`. If a program covers the work, follow it (a code change: `code`, then `pr-handling`).
 2. Do not skip a step or a gate of the program. Do not answer a permission prompt.
 3. If a permission check or a gate denied an action, do not do it another way: tell the user.
-4. If no program fits, or a program has a gap, use a program to fix the gap, such as `gap-handler`.
-5. Only if you still need the user, ask again: the next stop passes.";
+4. ",
+    gap_step!(),
+    "
+5. Only if you still need the user, ask again: the next stop passes."
+);
 
 /// Returns the block for the first time an agent is about to ask the user: a
 /// `WrapUp` or `AskUserQuestion` call, or a turn that ends on a question such

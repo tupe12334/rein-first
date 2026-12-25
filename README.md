@@ -3,7 +3,7 @@
 An agent hook that asks your agent one question before the agent asks you one: do you really need the user, or can a rein program do it?
 
 - The first call of `AskUserQuestion` or `WrapUp` is blocked. The agent gets a message that sends it to the rein programs.
-- A turn whose final reply asks you in plain text, such as "may I push?", is blocked the same way. Only English questions count.
+- A turn whose final reply asks you in plain text, such as "may I push?", is blocked the same way. Only English questions that start like "may I", "shall I" or "want me to" count.
 - If the agent asks again, it passes and you get the question.
 - The hook never approves an action. It never answers a permission prompt.
 - The blocker resets 30 minutes after the block. Each session and each subagent has its own blocker.
