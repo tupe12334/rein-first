@@ -43,7 +43,14 @@ rein-first = { git = "https://github.com/tupe12334/rein-first", tag = "v0.4.0" }
 ```
 
 ```rust
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("my-hook: {e}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
     let event = polyhook::read()?;
     if let Some(block) = rein_first::check(&event)? {
         polyhook::respond(&block)?;

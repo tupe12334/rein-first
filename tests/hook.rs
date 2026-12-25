@@ -218,6 +218,54 @@ fn reports_an_expired_marker_that_it_cannot_remove() {
         .assert()
         .code(1)
         .stdout("")
-        .stderr(contains("cannot use the state folder"))
-        .stderr(contains("Run code: "));
+        .stderr(contains("rein-first/stuck. Delete it"))
+        .stderr(contains("run code: "));
+}
+
+#[test]
+fn a_marker_from_the_future_does_not_open_the_way() {
+    let state = TempDir::new().unwrap();
+    let input = event("WrapUp", "s1", None);
+    assert!(is_blocked(&run(state.path(), &input)));
+    let marker = marker_dir(state.path()).join(&markers(state.path())[0]);
+    let future = SystemTime::now() + Duration::from_secs(24 * 60 * 60);
+    fs::File::open(&marker)
+        .unwrap()
+        .set_modified(future)
+        .unwrap();
+    assert!(is_blocked(&run(state.path(), &input)));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn reports_a_reply_that_did_not_reach_the_agent() {
+    // The first call blocks and the `Bash` call passes: both replies are lost.
+    for tool in ["WrapUp", "Bash"] {
+        let state = TempDir::new().unwrap();
+        let input = state.path().join("event.json");
+        fs::write(&input, event(tool, "s1", None)).unwrap();
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_rein-first"))
+            .env("XDG_STATE_HOME", state.path())
+            .env("POLYHOOK_CALLER", "claude-code")
+            .stdin(fs::File::open(&input).unwrap())
+            .stdout(fs::File::create("/dev/full").unwrap())
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(1), "{tool}");
+        let stderr = String::from_utf8(output.stderr).unwrap();
+        assert!(
+            stderr.contains("cannot write to stdout"),
+            "{tool}: {stderr}"
+        );
+    }
+}
+
+#[test]
+fn names_an_unknown_argument() {
+    Command::cargo_bin("rein-first")
+        .unwrap()
+        .arg("--nope")
+        .assert()
+        .code(1)
+        .stderr(contains("unknown argument --nope"));
 }

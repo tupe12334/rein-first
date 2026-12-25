@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 /// Why the check did not run or did not reach the agent.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("cannot read the hook event on stdin. Check the hook registration. Cause: {0}")]
     Input(String),
@@ -11,10 +12,12 @@ pub enum Error {
         "cannot write to stdout, so the reply did not reach the agent. Check the hook runner. Cause: {0}"
     )]
     Output(String),
+    #[error("unknown argument {0}. Run rein-first --help")]
+    UnknownArgument(String),
     #[error("no home directory. Set XDG_STATE_HOME to an absolute, writable folder")]
     NoHome,
     #[error(
-        "cannot use the state folder {path}. Set XDG_STATE_HOME to a writable folder. Cause: {source}",
+        "cannot use the state path {path}. Delete it, or set XDG_STATE_HOME to a writable folder. Cause: {source}",
         path = .path.display()
     )]
     State {
