@@ -152,12 +152,22 @@ fn blocks_one_stop_that_asks_in_plain_text() {
 }
 
 #[test]
+fn blocks_a_stop_that_asks_after_a_comma_or_with_do_you_want() {
+    for reply in ["If it is fine, may I push?", "Do you want me to merge?"] {
+        let state = TempDir::new().unwrap();
+        let out = run(state.path(), &stop(reply));
+        assert!(out.contains(r#""decision":"block""#), "{reply}: {out}");
+    }
+}
+
+#[test]
 fn passes_a_stop_without_a_question_for_the_user() {
     let state = TempDir::new().unwrap();
     for reply in [
         "I pushed the branch.",
         "Why does the build fail? The lock file is old.",
         "I may impact the cache. Is that all?",
+        "Why can I not reach the server?",
     ] {
         assert_eq!(run(state.path(), &stop(reply)).trim(), "{}", "{reply}");
     }

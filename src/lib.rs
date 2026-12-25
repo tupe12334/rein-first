@@ -23,11 +23,12 @@ Work with rein as much as possible:
 /// A plain text question cannot "call the tool again", and the next steps of
 /// the agent must not read as an approval.
 const STOP_MESSAGE: &str = "\
-You are about to end the turn with a question for the user. This is not an approval.
+You are about to end the turn with a question for the user. This block approves nothing.
 1. Run `rein list`. If a program covers the work, follow it (a code change: `code`, then `pr-handling`).
 2. Do not skip a step or a gate of the program. Do not answer a permission prompt.
 3. If a permission check or a gate denied an action, do not do it another way: tell the user.
-4. If no program covers it, or only the user can decide, ask again: the next stop passes.";
+4. If no program fits, or a program has a gap, use a program to fix the gap, such as `gap-handler`.
+5. Only if you still need the user, ask again: the next stop passes.";
 
 /// Returns the block for the first time an agent is about to ask the user: a
 /// `WrapUp` or `AskUserQuestion` call, or a turn that ends on a question such
