@@ -1,5 +1,5 @@
-//! Agent hook: blocks the first call of a tool that needs the user, and tells
-//! the agent to try the rein programs first. The next call passes.
+//! Agent hook: blocks the first time an agent is about to ask the user, and
+//! tells it to try the rein programs first. The next time passes.
 
 use polyhook::response::serialize_response;
 use polyhook::types::HookResponse;
@@ -9,7 +9,8 @@ Agent hook: asks the agent once if it really needs the user.
 
 Usage: rein-first    (reads the hook event as JSON on stdin)
 
-Set it as a PreToolUse hook with the matcher \"WrapUp|AskUserQuestion\".";
+Set it as a PreToolUse hook with the matcher \"WrapUp|AskUserQuestion\",
+and as a Stop hook.";
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
