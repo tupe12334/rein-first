@@ -27,15 +27,20 @@ pub fn is_first_call(dir: &Path, key: &str) -> Result<bool, Error> {
 }
 
 fn remove_expired(dir: &Path) -> std::io::Result<()> {
-    for entry in fs::read_dir(dir)?.flatten() {
-        let expired = entry
-            .metadata()
-            .and_then(|meta| meta.modified())
-            .is_ok_and(|time| time.elapsed().is_ok_and(|age| age >= RESET_AFTER));
-        if expired {
+    for entry in fs::read_dir(dir)? {
+        match remove_if_expired(&entry?) {
             // Another call can remove the same file first.
-            let _ = fs::remove_file(entry.path());
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            result => result?,
         }
+    }
+    Ok(())
+}
+
+fn remove_if_expired(entry: &fs::DirEntry) -> std::io::Result<()> {
+    let time = entry.metadata()?.modified()?;
+    if time.elapsed().is_ok_and(|age| age >= RESET_AFTER) {
+        fs::remove_file(entry.path())?;
     }
     Ok(())
 }

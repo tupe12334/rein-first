@@ -201,3 +201,22 @@ fn fails_open() {
         .stdout("")
         .stderr(contains("rein-first:"));
 }
+
+#[test]
+fn reports_an_expired_marker_that_it_cannot_remove() {
+    let state = TempDir::new().unwrap();
+    // `remove_file` cannot remove a folder.
+    let stuck = marker_dir(state.path()).join("stuck");
+    fs::create_dir_all(&stuck).unwrap();
+    let old = SystemTime::now() - Duration::from_secs(31 * 60);
+    fs::File::open(&stuck).unwrap().set_modified(old).unwrap();
+    Command::cargo_bin("rein-first")
+        .unwrap()
+        .env("XDG_STATE_HOME", state.path())
+        .env("POLYHOOK_CALLER", "claude-code")
+        .write_stdin(event("WrapUp", "s1", None))
+        .assert()
+        .code(1)
+        .stdout("")
+        .stderr(contains("cannot use the state folder"));
+}
