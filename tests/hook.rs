@@ -131,6 +131,53 @@ fn ignores_other_tools() {
     assert!(is_blocked(&run(state.path(), &event("WrapUp", "s1", None))));
 }
 
+fn stop(reply: &str) -> String {
+    format!(
+        r#"{{"hook_event_name":"Stop","session_id":"s1","stop_hook_active":true,"last_assistant_message":"{reply}"}}"#
+    )
+}
+
+#[test]
+fn blocks_one_stop_that_asks_in_plain_text() {
+    let state = TempDir::new().unwrap();
+    // The words of the stop that no hook caught.
+    let input = stop(
+        "**Decision for you:** may I commit, push and open the pull request for landing#178? The merge deploys.",
+    );
+    let out = run(state.path(), &input);
+    assert!(out.contains(r#""decision":"block""#), "{out}");
+    assert!(out.contains("rein list"), "{out}");
+    assert!(out.contains("do not do it another way"), "{out}");
+    assert_eq!(run(state.path(), &input).trim(), "{}");
+}
+
+#[test]
+fn blocks_a_stop_that_asks_after_a_comma_or_with_do_you_want() {
+    for reply in [
+        "If it is fine, may I push?",
+        "Do you want me to merge?",
+        "Shall I?",
+        "May I?",
+    ] {
+        let state = TempDir::new().unwrap();
+        let out = run(state.path(), &stop(reply));
+        assert!(out.contains(r#""decision":"block""#), "{reply}: {out}");
+    }
+}
+
+#[test]
+fn passes_a_stop_without_a_question_for_the_user() {
+    let state = TempDir::new().unwrap();
+    for reply in [
+        "I pushed the branch.",
+        "Why does the build fail? The lock file is old.",
+        "I may impact the cache. Is that all?",
+        "Why can I not reach the server?",
+    ] {
+        assert_eq!(run(state.path(), &stop(reply)).trim(), "{}", "{reply}");
+    }
+}
+
 #[test]
 fn fails_open() {
     let state = TempDir::new().unwrap();

@@ -3,7 +3,9 @@
 An agent hook that asks your agent one question before the agent asks you one: do you really need the user, or can a rein program do it?
 
 - The first call of `AskUserQuestion` or `WrapUp` is blocked. The agent gets a message that sends it to the rein programs.
-- If the agent calls again, the call passes and you get the question.
+- A turn whose final reply asks you in plain text, such as "may I push?", is blocked the same way. Only English questions that start like "may I", "shall I" or "want me to" count.
+- If the agent asks again, it passes and you get the question.
+- The hook never approves an action. It never answers a permission prompt.
 - The blocker resets 30 minutes after the block. Each session and each subagent has its own blocker.
 
 If the hook fails, the call passes. The hook never locks the agent out.
@@ -14,7 +16,7 @@ If the hook fails, the call passes. The hook never locks the agent out.
 cargo install --git https://github.com/tupe12334/rein-first
 ```
 
-Add the hook to `~/.claude/settings.json`:
+Add both hooks to `~/.claude/settings.json`:
 
 ```json
 {
@@ -24,19 +26,20 @@ Add the hook to `~/.claude/settings.json`:
         "matcher": "WrapUp|AskUserQuestion",
         "hooks": [{ "type": "command", "command": "rein-first" }]
       }
-    ]
+    ],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "rein-first" }] }]
   }
 }
 ```
 
-The hook reads and answers through [polyhook](https://github.com/polyhook/polyhook). It matches only the two tool names above.
+The hook reads and answers through [polyhook](https://github.com/polyhook/polyhook). It reads only the two tool names above and the final reply of a turn.
 
 ## Use as a library
 
 ```toml
 [dependencies]
 polyhook = "0.2.1"
-rein-first = { git = "https://github.com/tupe12334/rein-first", tag = "v0.2.0" }
+rein-first = { git = "https://github.com/tupe12334/rein-first", tag = "v0.3.0" }
 ```
 
 ```rust
