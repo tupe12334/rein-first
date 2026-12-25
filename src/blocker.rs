@@ -45,8 +45,9 @@ fn remove_expired(dir: &Path) -> Result<(), Error> {
 
 fn remove_if_expired(entry: &fs::DirEntry) -> std::io::Result<()> {
     let time = entry.metadata()?.modified()?;
-    // A time in the future is an error here: the clock moved back, so the marker is stale too.
-    if !time.elapsed().is_ok_and(|age| age < RESET_AFTER) {
+    // A time far in the future is stale too: the clock moved back. A small skew is not.
+    let distance = time.elapsed().unwrap_or_else(|ahead| ahead.duration());
+    if distance >= RESET_AFTER {
         fs::remove_file(entry.path())?;
     }
     Ok(())

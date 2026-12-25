@@ -12,12 +12,12 @@ pub enum Error {
         "cannot write to stdout, so the reply did not reach the agent. Check the hook runner. Cause: {0}"
     )]
     Output(String),
-    #[error("unknown argument {0}. Run rein-first --help")]
+    #[error("unknown argument {0:?}. Run rein-first --help")]
     UnknownArgument(String),
     #[error("no home directory. Set XDG_STATE_HOME to an absolute, writable folder")]
     NoHome,
     #[error(
-        "cannot use the state path {path}. Delete it, or set XDG_STATE_HOME to a writable folder. Cause: {source}",
+        "cannot use the state path {path}. Make it writable, delete it if it is broken, or set XDG_STATE_HOME to a writable folder. Cause: {source}",
         path = .path.display()
     )]
     State {

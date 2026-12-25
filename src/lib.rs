@@ -53,7 +53,7 @@ You are about to end the turn with a question for the user. This block approves 
 ///
 /// # Errors
 ///
-/// When the state folder cannot be used. Let the call pass then, or the agent
+/// [`Error::NoHome`] or [`Error::State`], when the state folder cannot be used. Let the call pass then, or the agent
 /// can never reach the user.
 pub fn check(event: &HookEvent) -> Result<Option<HookResponse>, Error> {
     let message = if needs_user(event) {

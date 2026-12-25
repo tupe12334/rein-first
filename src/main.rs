@@ -31,7 +31,9 @@ fn main() {
 }
 
 fn run() -> Result<(), Error> {
-    match std::env::args().nth(1).as_deref() {
+    // Not `args`: that panics on an argument that is not Unicode.
+    let argument = std::env::args_os().nth(1);
+    match argument.as_ref().map(|a| a.to_string_lossy()).as_deref() {
         None => {}
         Some("--version" | "-V") => {
             return print(concat!("rein-first ", env!("CARGO_PKG_VERSION")));

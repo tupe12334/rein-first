@@ -218,7 +218,7 @@ fn reports_an_expired_marker_that_it_cannot_remove() {
         .assert()
         .code(1)
         .stdout("")
-        .stderr(contains("rein-first/stuck. Delete it"))
+        .stderr(contains("rein-first/stuck. Make it"))
         .stderr(contains("run code: "));
 }
 
@@ -228,11 +228,14 @@ fn a_marker_from_the_future_does_not_open_the_way() {
     let input = event("WrapUp", "s1", None);
     assert!(is_blocked(&run(state.path(), &input)));
     let marker = marker_dir(state.path()).join(&markers(state.path())[0]);
-    let future = SystemTime::now() + Duration::from_secs(24 * 60 * 60);
-    fs::File::open(&marker)
-        .unwrap()
-        .set_modified(future)
-        .unwrap();
+    let set_ahead = |minutes: u64| {
+        let time = SystemTime::now() + Duration::from_secs(minutes * 60);
+        fs::File::open(&marker).unwrap().set_modified(time).unwrap();
+    };
+    // A small clock skew must not block the agent again and again.
+    set_ahead(1);
+    assert!(!is_blocked(&run(state.path(), &input)));
+    set_ahead(24 * 60);
     assert!(is_blocked(&run(state.path(), &input)));
 }
 
@@ -267,5 +270,5 @@ fn names_an_unknown_argument() {
         .arg("--nope")
         .assert()
         .code(1)
-        .stderr(contains("unknown argument --nope"));
+        .stderr(contains("unknown argument \"--nope\""));
 }
