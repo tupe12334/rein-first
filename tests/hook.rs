@@ -153,7 +153,12 @@ fn blocks_one_stop_that_asks_in_plain_text() {
 
 #[test]
 fn blocks_a_stop_that_asks_after_a_comma_or_with_do_you_want() {
-    for reply in ["If it is fine, may I push?", "Do you want me to merge?"] {
+    for reply in [
+        "If it is fine, may I push?",
+        "Do you want me to merge?",
+        "Shall I?",
+        "May I?",
+    ] {
         let state = TempDir::new().unwrap();
         let out = run(state.path(), &stop(reply));
         assert!(out.contains(r#""decision":"block""#), "{reply}: {out}");
