@@ -218,5 +218,6 @@ fn reports_an_expired_marker_that_it_cannot_remove() {
         .assert()
         .code(1)
         .stdout("")
-        .stderr(contains("cannot use the state folder"));
+        .stderr(contains("cannot use the state folder"))
+        .stderr(contains("Run code: "));
 }

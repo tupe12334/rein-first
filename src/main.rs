@@ -31,7 +31,13 @@ fn main() {
     }
     // Exit 1 is a non-blocking error: a broken hook must never lock the agent out.
     if let Err(e) = run() {
-        eprintln!("rein-first: {e}. This check is skipped and does not block the agent.");
+        // One process is one hook run, so the time and the process id name the run.
+        let seconds = std::time::UNIX_EPOCH.elapsed().map_or(0, |t| t.as_secs());
+        eprintln!(
+            "rein-first: {e}. This is our fault, not yours. The check is skipped and does not \
+             block the agent. Run code: {seconds}-{}",
+            std::process::id()
+        );
         std::process::exit(1);
     }
 }
