@@ -219,7 +219,7 @@ fn reports_an_expired_marker_that_it_cannot_remove() {
         .code(1)
         .stdout("")
         .stderr(contains("rein-first/stuck. Make it"))
-        .stderr(contains("run code: "));
+        .stderr(contains("Run code: "));
 }
 
 #[test]

@@ -22,7 +22,7 @@ fn main() {
         let seconds = std::time::UNIX_EPOCH.elapsed().map_or(0, |t| t.as_secs());
         eprintln!(
             "rein-first: {e}. The check is skipped and does not block the agent. \
-             To report this, open {}/issues and give the run code: {seconds}-{}",
+             To report this, open {}/issues and give this full message. Run code: {seconds}-{}",
             env!("CARGO_PKG_REPOSITORY"),
             std::process::id()
         );
@@ -36,30 +36,30 @@ fn run() -> Result<(), Error> {
     match argument.as_ref().map(|a| a.to_string_lossy()).as_deref() {
         None => {}
         Some("--version" | "-V") => {
-            return print(concat!("rein-first ", env!("CARGO_PKG_VERSION")));
+            return print(concat!("rein-first ", env!("CARGO_PKG_VERSION"), "\n").as_bytes());
         }
-        Some("--help" | "-h") => return print(USAGE),
+        Some("--help" | "-h") => return print(format!("{USAGE}\n").as_bytes()),
         Some(unknown) => return Err(Error::UnknownArgument(unknown.to_string())),
     }
     let event = polyhook::read().map_err(Error::Input)?;
     if let Some(block) = rein_first::check(&event)? {
-        polyhook::respond(&block).map_err(Error::Output)?;
-        return flush();
+        let mut reply = Vec::new();
+        polyhook::respond_to(&mut reply, &block)
+            .map_err(|e| Error::Output(std::io::Error::other(e)))?;
+        return print(&reply);
     }
     // Not `respond(approve)`: on Claude Code that is an explicit "allow", which
     // can skip the question to the user. Without the event, polyhook stays neutral.
-    print(serialize_response(&HookResponse::approve(), &event.caller))
+    let pass = serialize_response(&HookResponse::approve(), &event.caller);
+    print(format!("{pass}\n").as_bytes())
 }
 
-/// Not `println!`: that panics on a full or closed stdout.
-fn print(text: impl std::fmt::Display) -> Result<(), Error> {
-    writeln!(std::io::stdout(), "{text}").map_err(|e| Error::Output(e.to_string()))?;
-    flush()
-}
-
-/// `respond` does not flush, so a lost reply is seen only here.
-fn flush() -> Result<(), Error> {
-    std::io::stdout()
-        .flush()
-        .map_err(|e| Error::Output(e.to_string()))
+/// Not `println!`: that panics on a full or closed stdout. The flush is here
+/// because a lost reply is seen only then.
+fn print(text: &[u8]) -> Result<(), Error> {
+    let mut stdout = std::io::stdout();
+    stdout
+        .write_all(text)
+        .and_then(|()| stdout.flush())
+        .map_err(Error::Output)
 }

@@ -11,7 +11,7 @@ pub enum Error {
     #[error(
         "cannot write to stdout, so the reply did not reach the agent. Check the hook runner. Cause: {0}"
     )]
-    Output(String),
+    Output(#[source] std::io::Error),
     #[error("unknown argument {0:?}. Run rein-first --help")]
     UnknownArgument(String),
     #[error("no home directory. Set XDG_STATE_HOME to an absolute, writable folder")]
