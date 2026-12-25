@@ -5,16 +5,16 @@ use std::io::ErrorKind;
 use std::path::Path;
 use std::time::Duration;
 
+use crate::Error;
+
 /// After this time the next call is a first call again.
 const RESET_AFTER: Duration = Duration::from_secs(30 * 60);
 
 /// Returns true for the first call of `key` since the last reset.
-pub fn is_first_call(dir: &Path, key: &str) -> Result<bool, String> {
-    let fail = |e: std::io::Error| {
-        format!(
-            "check skipped, not blocked: cannot use the state folder {}. Set XDG_STATE_HOME to a writable folder. Cause: {e}",
-            dir.display()
-        )
+pub fn is_first_call(dir: &Path, key: &str) -> Result<bool, Error> {
+    let fail = |source: std::io::Error| Error::State {
+        path: dir.to_path_buf(),
+        source,
     };
     fs::create_dir_all(dir).map_err(fail)?;
     remove_expired(dir).map_err(fail)?;

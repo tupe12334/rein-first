@@ -5,10 +5,13 @@
 
 mod ask;
 mod blocker;
+mod error;
 
 use std::path::PathBuf;
 
 use polyhook::types::{HookEvent, HookEventEvent, HookResponse};
+
+pub use error::Error;
 
 /// Tools that hand the work back to the user.
 const USER_TOOLS: [&str; 2] = ["WrapUp", "AskUserQuestion"];
@@ -53,7 +56,7 @@ You are about to end the turn with a question for the user. This block approves 
 ///
 /// When the state folder cannot be used. Let the call pass then, or the agent
 /// can never reach the user.
-pub fn check(event: &HookEvent) -> Result<Option<HookResponse>, String> {
+pub fn check(event: &HookEvent) -> Result<Option<HookResponse>, Error> {
     let message = if needs_user(event) {
         MESSAGE
     } else if asks_in_text(event) {
@@ -86,7 +89,7 @@ fn blocker_key(event: &HookEvent) -> String {
     format!("{}.{agent}", event.session_id)
 }
 
-fn state_dir() -> Result<PathBuf, String> {
+fn state_dir() -> Result<PathBuf, Error> {
     // The XDG spec says to ignore a relative path.
     let xdg = std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
@@ -94,7 +97,7 @@ fn state_dir() -> Result<PathBuf, String> {
     let state = match xdg {
         Some(path) => path,
         None => std::env::home_dir()
-            .ok_or("check skipped, not blocked: no home directory. Set XDG_STATE_HOME to an absolute, writable folder")?
+            .ok_or(Error::NoHome)?
             .join(".local/state"),
     };
     Ok(state.join("rein-first"))
