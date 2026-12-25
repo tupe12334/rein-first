@@ -89,6 +89,7 @@ fn blocker_key(event: &HookEvent) -> String {
     format!("{}.{agent}", event.session_id)
 }
 
+// shortcut: copied from finished-line `src/marker.rs`, same rules and NoHome text; move to a shared crate when a third copy appears.
 fn state_dir() -> Result<PathBuf, Error> {
     // The XDG spec says to ignore a relative path.
     let xdg = std::env::var_os("XDG_STATE_HOME")

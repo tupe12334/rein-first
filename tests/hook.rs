@@ -179,6 +179,23 @@ fn passes_a_stop_without_a_question_for_the_user() {
 }
 
 #[test]
+fn ignores_a_relative_xdg_state_home() {
+    let work = TempDir::new().unwrap();
+    let home = TempDir::new().unwrap();
+    Command::cargo_bin("rein-first")
+        .unwrap()
+        .current_dir(work.path())
+        .env("HOME", home.path())
+        .env("XDG_STATE_HOME", "relative")
+        .env("POLYHOOK_CALLER", "claude-code")
+        .write_stdin(event("WrapUp", "s1", None))
+        .assert()
+        .success();
+    assert!(home.path().join(".local/state/rein-first").is_dir());
+    assert!(!work.path().join("relative").exists());
+}
+
+#[test]
 fn fails_open() {
     let state = TempDir::new().unwrap();
     Command::cargo_bin("rein-first")
