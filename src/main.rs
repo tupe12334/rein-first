@@ -36,7 +36,9 @@ fn main() {
 }
 
 fn run() -> Result<(), String> {
-    let event = polyhook::read().map_err(|e| e.to_string())?;
+    let event = polyhook::read().map_err(|e| {
+        format!("check skipped, not blocked: cannot read the hook event on stdin. Check the hook registration. Cause: {e}")
+    })?;
     if let Some(block) = rein_first::check(&event)? {
         return polyhook::respond(&block).map_err(|e| e.to_string());
     }

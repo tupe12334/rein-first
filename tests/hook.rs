@@ -186,7 +186,10 @@ fn fails_open() {
         .env("XDG_STATE_HOME", state.path())
         .write_stdin("no json")
         .assert()
-        .code(1);
+        .code(1)
+        .stderr(contains(
+            "rein-first: check skipped, not blocked: cannot read the hook event on stdin",
+        ));
 
     // A state path that is a file cannot hold markers: the hook must exit 1 and pass.
     let file = state.path().join("not-a-dir");
@@ -199,5 +202,7 @@ fn fails_open() {
         .assert()
         .code(1)
         .stdout("")
-        .stderr(contains("rein-first:"));
+        .stderr(contains(
+            "rein-first: check skipped, not blocked: cannot use the state folder",
+        ));
 }

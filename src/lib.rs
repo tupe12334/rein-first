@@ -94,7 +94,7 @@ fn state_dir() -> Result<PathBuf, String> {
     let state = match xdg {
         Some(path) => path,
         None => std::env::home_dir()
-            .ok_or("no home directory")?
+            .ok_or("check skipped, not blocked: no home directory. Set XDG_STATE_HOME to an absolute, writable folder")?
             .join(".local/state"),
     };
     Ok(state.join("rein-first"))

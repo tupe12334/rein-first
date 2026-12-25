@@ -10,7 +10,12 @@ const RESET_AFTER: Duration = Duration::from_secs(30 * 60);
 
 /// Returns true for the first call of `key` since the last reset.
 pub fn is_first_call(dir: &Path, key: &str) -> Result<bool, String> {
-    let fail = |e: std::io::Error| format!("{}: {e}", dir.display());
+    let fail = |e: std::io::Error| {
+        format!(
+            "check skipped, not blocked: cannot use the state folder {}. Set XDG_STATE_HOME to a writable folder. Cause: {e}",
+            dir.display()
+        )
+    };
     fs::create_dir_all(dir).map_err(fail)?;
     remove_expired(dir).map_err(fail)?;
     // `create_new` is atomic, so only one of two calls at once is the first.
