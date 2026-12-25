@@ -1,6 +1,6 @@
 [package]
 name = "rein-first"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.88"
 authors = ["Ofek Gabay"]
@@ -13,6 +13,7 @@ categories = ["development-tools", "command-line-utilities"]
 
 [dependencies]
 polyhook = "0.2.1"
+thiserror = "2"
 
 [dev-dependencies]
 assert_cmd = "2.2.2"

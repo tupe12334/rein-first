@@ -3,6 +3,7 @@
 
 use polyhook::response::serialize_response;
 use polyhook::types::HookResponse;
+use rein_first::Error;
 
 const USAGE: &str = "\
 Agent hook: asks the agent once if it really needs the user.
@@ -30,15 +31,15 @@ fn main() {
     }
     // Exit 1 is a non-blocking error: a broken hook must never lock the agent out.
     if let Err(e) = run() {
-        eprintln!("rein-first: {e}");
+        eprintln!("rein-first: {e}. This check is skipped and does not block the agent.");
         std::process::exit(1);
     }
 }
 
-fn run() -> Result<(), String> {
-    let event = polyhook::read().map_err(|e| e.to_string())?;
+fn run() -> Result<(), Error> {
+    let event = polyhook::read().map_err(Error::Input)?;
     if let Some(block) = rein_first::check(&event)? {
-        return polyhook::respond(&block).map_err(|e| e.to_string());
+        return polyhook::respond(&block).map_err(Error::Output);
     }
     // Not `respond(approve)`: on Claude Code that is an explicit "allow", which
     // can skip the question to the user. Without the event, polyhook stays neutral.
